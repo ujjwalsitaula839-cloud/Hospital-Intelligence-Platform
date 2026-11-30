@@ -7,8 +7,8 @@ accounts and the bed inventory. Bed status updates reach every open dashboard in
 
 ## Features
 
-- Sign-in by role (admin, doctor, nurse, cleaning crew, pharmacy), a forced password change on first login, and
-  self-service password reset by email.
+- Sign-in by role (admin, doctor, nurse, cleaning crew, pharmacy), forced first-login password changes for
+  provisioned temporary-password accounts and the fallback startup admin, and self-service password reset by email.
 - Admin dashboard: provision staff accounts with a one-time temporary password, deactivate and reactivate accounts,
   and set bed status in the bed registry.
 - Clinical dashboard (doctors and nurses): a live bed grid; admit, reserve, transfer and discharge; a patient
