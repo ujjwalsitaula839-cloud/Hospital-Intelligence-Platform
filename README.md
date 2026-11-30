@@ -23,8 +23,10 @@ accounts and the bed inventory. Bed status updates reach every open dashboard in
   bed for the admission and allocates the chosen equipment. When the patient arrives, staff mark the held bed occupied
   from the bed grid; for a diverted ambulance, Cancel Hold deactivates the patient record and removes it from the
   worklist. There is no connection to an external
-  EMS or dispatch system: everything is entered by hospital staff, and the countdown runs in the browser that logged
-  the call (other workstations show the reported arrival time without counting down).
+  EMS or dispatch system: everything is entered by hospital staff. Recent runs and reported ETA targets are stored in
+  the logging browser. Other workstations may auto-detect patients with EMS in their last name or UNKNOWN in either
+  name and create a local countdown using a default ten-minute ETA, not the reported ETA; identified patients with
+  ordinary names may not appear in their inbound worklist.
 - Housekeeping dashboard: a cleaning queue that cleaners claim and complete. Finishing a cleaning frees the bed.
 - The bed recommender suggests a bed and equipment for an incoming patient using Google Gemini, and falls back to
   rule-based logic when no Gemini key is configured or the call fails.
