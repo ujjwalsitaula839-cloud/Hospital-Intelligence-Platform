@@ -101,7 +101,7 @@ cp .env.example .env          # PowerShell: Copy-Item .env.example .env
 | `INITIAL_ADMIN_PASSWORD` | Password for the `admin@hospital.org` account created on first start. If unset, a built-in fallback is used and a password change is forced at first login. Set it. |
 | `CORS_ORIGINS` | Must include the frontend origin, `http://localhost:3000` by default. |
 | `FRONTEND_URL` | Base URL used in password-reset email links. |
-| `GEMINI_API_KEY` | Optional. Without it the bed recommender and the ELON assistant use their built-in fallbacks. |
+| `GEMINI_API_KEY` | Optional. Set `GEMINI_API_KEY=` to disable Gemini; the template's nonempty placeholder still triggers attempted external calls. With a real key, the recommender and ELON send prompt data to Google. With an empty key, both use built-in fallbacks. |
 | `BOLA_POLICY_MODE` | `enforce` (default), `audit_only` or `off`. Keep `enforce`; `off` also stops read auditing. |
 | `SMTP_*`, `EMAILS_FROM_EMAIL` | Default to the Mailpit container. |
 | `TEST_PG_DSN`, `ALEMBIC_DATABASE_URL` | Only for scripts run on the host; they reach Postgres on `localhost:5431`. |
