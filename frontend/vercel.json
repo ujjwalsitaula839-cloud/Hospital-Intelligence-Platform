@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://172-234-217-221.ip.linodeusercontent.com/api/:path*"
+    },
+    {
+      "source": "/auth/:path*",
+      "destination": "https://172-234-217-221.ip.linodeusercontent.com/auth/:path*"
+    },
+    {
+      "source": "/patients/:path*",
+      "destination": "https://172-234-217-221.ip.linodeusercontent.com/patients/:path*"
+    },
+    {
+      "source": "/beds/:path*",
+      "destination": "https://172-234-217-221.ip.linodeusercontent.com/beds/:path*"
+    },
+    {
+      "source": "/mail/:path*",
+      "destination": "https://172-234-217-221.ip.linodeusercontent.com/mail/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://172-234-217-221.ip.linodeusercontent.com/health"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
