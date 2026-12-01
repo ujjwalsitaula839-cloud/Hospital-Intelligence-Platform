@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
+import { getBedWebSocketUrl } from '../../lib/ws';
 import { BED_STATUS_STYLES } from '../../lib/bedStatus';
 import { useDialog } from '../../hooks/useDialog';
 import type { Bed, BedStatus, Department, Role } from '../../types';
@@ -155,9 +156,7 @@ export default function Admin(): React.ReactElement {
       const token = sessionStorage.getItem('token');
       if (!token || isUnmounted) return;
 
-      const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsHost = BASE_URL ? BASE_URL.replace(/^https?:\/\//, '') : (window.location.port === '5173' || window.location.port === '3000' ? 'localhost:8080' : window.location.host);
-      ws = new WebSocket(`${wsProtocol}//${wsHost}/ws/beds?token=${encodeURIComponent(token)}`);
+      ws = new WebSocket(getBedWebSocketUrl(token));
 
       ws.onmessage = (event) => {
         try {

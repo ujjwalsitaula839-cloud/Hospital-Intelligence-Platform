@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../lib/api';
 import {
   Activity,
   Bed,
@@ -65,7 +66,7 @@ const FAQS: FaqItem[] = [
   {
     question: 'How does the platform eliminate emergency department boarding?',
     answer:
-      'Emergency room boarding occurs when admitted patients wait hours for an inpatient bed. The platform replaces phone tag and paper whiteboards with real-time distributed bed telemetry across all 122 beds. Incoming EMS ambulances, bedside nurses, and environmental services (EVS) share synchronized state, allowing beds to be matched and assigned the moment discharge orders are signed.',
+      'Emergency room boarding occurs when admitted patients wait hours for an inpatient bed. The platform replaces phone tag and paper whiteboards with real-time distributed bed telemetry across all hospital beds. Incoming EMS ambulances, bedside nurses, and environmental services (EVS) share synchronized state, allowing beds to be matched and assigned the moment discharge orders are signed.',
   },
   {
     question: 'Is the AI bed recommendation engine deterministic or generative?',
@@ -99,12 +100,30 @@ export default function Landing(): React.ReactElement {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [contactSubmitted, setContactSubmitted] = useState(false);
+  const [totalBeds, setTotalBeds] = useState<number | null>(null);
   const [contactForm, setContactForm] = useState({
     name: '',
     email: '',
     department: 'Emergency Medicine',
     message: '',
   });
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getPublicBedStats()
+      .then((stats) => {
+        if (active && typeof stats.total_beds === 'number') {
+          setTotalBeds(stats.total_beds);
+        }
+      })
+      .catch(() => {
+        // Keep graceful fallback copy if public stats endpoint is unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const toggleFaq = (index: number) => {
     setOpenFaqIndex(openFaqIndex === index ? null : index);
@@ -262,7 +281,8 @@ export default function Landing(): React.ReactElement {
 
             <p className="text-base sm:text-lg text-zinc-300 leading-relaxed max-w-2xl mb-8">
               A high-precision command platform that connects emergency dispatch, acute bed allocation,
-              standardized nurse handoffs, and housekeeping turnover in real time across 122 monitored beds.
+              standardized nurse handoffs, and housekeeping turnover in real time{' '}
+              {totalBeds !== null ? `across ${totalBeds} monitored beds.` : 'across all monitored beds.'}
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 mb-12">
@@ -285,7 +305,9 @@ export default function Landing(): React.ReactElement {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-8 border-t border-zinc-800/80 font-mono text-xs">
               <div>
                 <p className="text-zinc-500 uppercase tracking-widest text-[10px]">Active Census</p>
-                <p className="text-lg font-bold text-white mt-0.5">122 Beds</p>
+                <p className="text-lg font-bold text-white mt-0.5">
+                  {totalBeds !== null ? `${totalBeds} Beds` : 'Live Beds'}
+                </p>
                 <p className="text-[11px] text-zinc-400 font-sans">Full telemetry visibility</p>
               </div>
               <div>
@@ -335,13 +357,15 @@ export default function Landing(): React.ReactElement {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Card 1: 122-Bed Matrix */}
+          {/* Card 1: Dynamic Bed Telemetry Matrix */}
           <div className="p-6 rounded bg-zinc-900/40 border border-zinc-800 hover:border-zinc-700 transition-colors flex flex-col justify-between">
             <div>
               <div className="w-10 h-10 rounded bg-zinc-800/80 border border-zinc-700 flex items-center justify-center text-zinc-200 mb-5">
                 <Bed className="w-5 h-5 text-emerald-400" />
               </div>
-              <h3 className="text-lg font-semibold text-white mb-2">122-Bed Telemetry Matrix</h3>
+              <h3 className="text-lg font-semibold text-white mb-2">
+                {totalBeds !== null ? `${totalBeds}-Bed Telemetry Matrix` : 'Hospital-Wide Bed Telemetry Matrix'}
+              </h3>
               <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
                 Live multi-ward visibility across Emergency, ICU, Step-Down, and Med-Surg. Real-time state
                 transitions between Available, Occupied, Dirty, and Cleaning synchronized via Redis.

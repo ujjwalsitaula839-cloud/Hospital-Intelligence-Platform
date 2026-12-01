@@ -212,6 +212,13 @@ async def health_check(db: AsyncSession = Depends(get_db)):
         )
 
 
+@app.get("/public/stats")
+async def public_bed_stats(db: AsyncSession = Depends(get_db)):
+    """Public aggregate bed capacity count (no PHI or patient details) for landing telemetry."""
+    total_beds = (await db.execute(select(func.count(models.Bed.bed_id)))).scalar() or 0
+    return {"total_beds": int(total_beds)}
+
+
 async def _build_bed_grid(db: AsyncSession) -> dict:
     """Queries DB for beds, active allocations, and equipment to build bed grid payload."""
     beds_stmt = select(models.Bed).order_by(models.Bed.department, models.Bed.bed_code)

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
+import { getBedWebSocketUrl } from '../../lib/ws';
 import { getBedStatusStyle } from '../../lib/bedStatus';
 import type {
   AcuityLevel,
@@ -382,6 +383,7 @@ export default function Clinical(): React.ReactElement {
 
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [wsConnected, setWsConnected] = useState<boolean>(false);
+  const [wsFallbackPolling, setWsFallbackPolling] = useState<boolean>(false);
 
   const handleMarkAllNotificationsRead = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
@@ -406,12 +408,11 @@ export default function Clinical(): React.ReactElement {
       const token = sessionStorage.getItem('token');
       if (!token || isUnmounted) return;
 
-      const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsHost = BASE_URL ? BASE_URL.replace(/^https?:\/\//, '') : (window.location.port === '5173' || window.location.port === '3000' ? 'localhost:8080' : window.location.host);
-      ws = new WebSocket(`${wsProtocol}//${wsHost}/ws/beds?token=${encodeURIComponent(token)}`);
+      ws = new WebSocket(getBedWebSocketUrl(token));
 
       ws.onopen = () => {
         setWsConnected(true);
+        setWsFallbackPolling(false);
         reconnectAttempts = 0;
       };
 
@@ -481,6 +482,8 @@ export default function Clinical(): React.ReactElement {
         if (reconnectAttempts < 10) {
           reconnectAttempts++;
           timeoutId = window.setTimeout(connect, 3000);
+        } else {
+          setWsFallbackPolling(true);
         }
       };
 
@@ -509,6 +512,17 @@ export default function Clinical(): React.ReactElement {
       }
     };
   }, []);
+
+  // Fallback HTTP polling when WebSocket is disconnected (e.g., restricted campus firewalls)
+  useEffect(() => {
+    if (wsConnected) return;
+    const intervalId = window.setInterval(() => {
+      if (sessionStorage.getItem('token')) {
+        fetchBeds({ silent: true });
+      }
+    }, 10000);
+    return () => clearInterval(intervalId);
+  }, [wsConnected]);
 
   // Global Escape key listener to close drawers and modals
   useEffect(() => {
@@ -1676,9 +1690,13 @@ export default function Clinical(): React.ReactElement {
 
             {/* Live Telemetry status */}
             <div className="flex items-center space-x-2 px-2.5 py-1 bg-zinc-950 border border-zinc-800 rounded-xs">
-              <span className={`inline-block h-2 w-2 rounded-full ${wsConnected ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`} />
+              <span
+                className={`inline-block h-2 w-2 rounded-full ${
+                  wsConnected ? 'bg-emerald-500 animate-pulse' : wsFallbackPolling ? 'bg-amber-400' : 'bg-red-500'
+                }`}
+              />
               <span className="text-[10px] font-mono tracking-wider text-zinc-300">
-                {wsConnected ? 'LIVE SYNC' : 'RECONNECTING'}
+                {wsConnected ? 'LIVE SYNC' : wsFallbackPolling ? 'AUTO SYNC' : 'RECONNECTING'}
               </span>
             </div>
 

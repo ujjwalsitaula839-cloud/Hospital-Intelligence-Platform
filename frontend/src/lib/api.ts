@@ -437,4 +437,12 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
+
+  getPublicBedStats: async (): Promise<{ total_beds: number }> => {
+    const resp = await fetch(`${BASE_URL}/beds/public/stats`);
+    if (!resp.ok) {
+      throw new Error('Failed to fetch public bed stats');
+    }
+    return (await resp.json()) as { total_beds: number };
+  },
 };
