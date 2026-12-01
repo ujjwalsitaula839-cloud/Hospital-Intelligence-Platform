@@ -18,6 +18,14 @@
       "destination": "https://172-234-217-221.ip.linodeusercontent.com/beds/:path*"
     },
     {
+      "source": "/mail",
+      "destination": "https://172-234-217-221.ip.linodeusercontent.com/mail/"
+    },
+    {
+      "source": "/mail/",
+      "destination": "https://172-234-217-221.ip.linodeusercontent.com/mail/"
+    },
+    {
       "source": "/mail/:path*",
       "destination": "https://172-234-217-221.ip.linodeusercontent.com/mail/:path*"
     },
@@ -26,7 +34,7 @@
       "destination": "https://172-234-217-221.ip.linodeusercontent.com/health"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|auth/|patients/|beds/|mail/|mail$|health$).*)",
       "destination": "/index.html"
     }
   ]
